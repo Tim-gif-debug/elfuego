@@ -1,0 +1,20 @@
+{
+  "appId": "com.comicbookhistorians.elfuego",
+  "appName": "El Fuego",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#000000",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 800,
+      "backgroundColor": "#2a0810",
+      "showSpinner": false
+    }
+  }
+}
