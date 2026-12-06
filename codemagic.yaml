@@ -101,6 +101,9 @@ workflows:
           grep -n "IPHONEOS_DEPLOYMENT_TARGET\|platform :ios" ios/App/App.xcodeproj/project.pbxproj ios/App/Podfile
           npx capacitor-assets generate --ios
           npx cap sync ios
+          # Xcode 27 refuses pods that still ask for iOS 13 or 14, so raise them to 15.
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.[0-9];/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
+          grep -c "IPHONEOS_DEPLOYMENT_TARGET = 15.0;" ios/App/Pods/Pods.xcodeproj/project.pbxproj
       - name: Apply signing
         script: |
           set -e
@@ -108,9 +111,6 @@ workflows:
           # the App Store Connect API key, so nothing has to be uploaded by hand.
           # The private key is kept in the build cache so the same certificate is
           # reused on later builds instead of creating a new one each time.
-          # One-off: remove the certificate an earlier failed build of this app left behind
-          # (its private key was lost with that build), so there is room for a new one.
-          app-store-connect certificates delete 23VLBX2N27 --ignore-not-found || true
           mkdir -p "$HOME/signkey"
           KEY="$HOME/signkey/ios_distribution_private_key"
           if [ ! -f "$KEY" ]; then
