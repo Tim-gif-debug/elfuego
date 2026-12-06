@@ -111,6 +111,9 @@ workflows:
           # the App Store Connect API key, so nothing has to be uploaded by hand.
           # The private key is kept in the build cache so the same certificate is
           # reused on later builds instead of creating a new one each time.
+          # One-off: remove the certificate an earlier build of this app left behind when its
+          # upload was refused (its private key was lost with that build).
+          app-store-connect certificates delete 8WWVU32D2W --ignore-not-found || true
           mkdir -p "$HOME/signkey"
           KEY="$HOME/signkey/ios_distribution_private_key"
           if [ ! -f "$KEY" ]; then
@@ -213,7 +216,7 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.1
+          agvtool new-marketing-version 1.2
       - name: Build
         script: |
           if ! xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"; then
