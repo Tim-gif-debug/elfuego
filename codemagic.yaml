@@ -108,6 +108,9 @@ workflows:
           # the App Store Connect API key, so nothing has to be uploaded by hand.
           # The private key is kept in the build cache so the same certificate is
           # reused on later builds instead of creating a new one each time.
+          # One-off: remove the certificate an earlier failed build of this app left behind
+          # (its private key was lost with that build), so there is room for a new one.
+          app-store-connect certificates delete 23VLBX2N27 --ignore-not-found || true
           mkdir -p "$HOME/signkey"
           KEY="$HOME/signkey/ios_distribution_private_key"
           if [ ! -f "$KEY" ]; then
@@ -218,6 +221,14 @@ workflows:
             grep -h -E "error:|Error|requires a provisioning|No profiles|Signing for" /tmp/xcodebuild_logs/*.log | sort -u | head -60 || true
             echo "---- end of xcodebuild log ----"
             tail -n 60 /tmp/xcodebuild_logs/*.log || true
+            # The build failed, so its signing key will not be cached. Remove the
+            # certificate made for it so it does not use up one of Apple's two slots.
+            for f in "$HOME/Library/Developer/Xcode/UserData/Certificates"/*.p12 "$HOME/Library/MobileDevice/Certificates"/*.p12; do
+              [ -f "$f" ] || continue
+              id=$(basename "$f" | cut -d_ -f2)
+              echo "Removing this build's certificate $id"
+              app-store-connect certificates delete "$id" --ignore-not-found || true
+            done
             exit 1
           fi
     cache:
