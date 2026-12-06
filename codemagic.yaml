@@ -212,7 +212,14 @@ workflows:
           # Version shown on the App Store. Bump this for each update.
           agvtool new-marketing-version 1.1
       - name: Build
-        script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"
+        script: |
+          if ! xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"; then
+            echo "---- xcodebuild errors ----"
+            grep -h -E "error:|Error|requires a provisioning|No profiles|Signing for" /tmp/xcodebuild_logs/*.log | sort -u | head -60 || true
+            echo "---- end of xcodebuild log ----"
+            tail -n 60 /tmp/xcodebuild_logs/*.log || true
+            exit 1
+          fi
     cache:
       cache_paths:
         - $HOME/signkey
